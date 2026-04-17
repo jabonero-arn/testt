@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: user_accounts
+    // Fields: uid, username, full_name, role, created_at
+    //
+    // Collection: residents
+    // Fields: full_name, address, phone_number, email, created_at
+    //
+    // Collection: complaints
+    // Fields: reference_number, resident_name, resident_address, incident_type, 
+    //         description, incident_date_time, location, status, priority, 
+    //         image_url, assigned_to, assigned_to_name, created_at
+    //
+    // Collection: activity_logs (subcollection of complaints)
+    // Fields: complaint_id, user_id, user_name, action, details, logged_at
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/user_accounts/$(request.auth.uid)).data.role == 'admin' ||
+         request.auth.token.email == "aprilmayebaterna9224@gmail.com");
+    }
+
+    function isStaff() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/user_accounts/$(request.auth.uid)).data.role in ['admin', 'staff', 'official']);
+    }
+
+    // User Accounts
+    match /user_accounts/{uid} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || (isAuthenticated() && request.auth.uid == uid);
+    }
+
+    // Residents
+    match /residents/{residentId} {
+      allow read: if isStaff();
+      allow create: if true; // Residents can be created by anyone (during submission)
+      allow update, delete: if isStaff();
+    }
+
+    // Complaints
+    match /complaints/{complaintId} {
+      // Residents can read their own by reference number (handled by query)
+      // For simplicity in prototype, allow read by anyone if they know the reference number
+      // In production, this should be more restricted.
+      allow read: if true; 
+      allow create: if true; // Anyone can submit a report
+      allow update: if isStaff();
+      allow delete: if isAdmin();
+
+      match /activity_logs/{logId} {
+        allow read: if true;
+        allow create: if true; // System or staff can create
+        allow update, delete: if isAdmin();
+      }
+    }
+  }
+}

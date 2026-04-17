@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "user_accounts": {
+      "title": "User Account",
+      "description": "Barangay officials and staff accounts.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "username": { "type": "string" },
+        "full_name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "staff", "official"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "full_name", "role"]
+    },
+    "residents": {
+      "title": "Resident",
+      "description": "Residents who submit reports.",
+      "type": "object",
+      "properties": {
+        "full_name": { "type": "string" },
+        "address": { "type": "string" },
+        "phone_number": { "type": "string" },
+        "email": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["full_name", "address"]
+    },
+    "complaints": {
+      "title": "Complaint",
+      "description": "Incident reports submitted by residents.",
+      "type": "object",
+      "properties": {
+        "reference_number": { "type": "string" },
+        "resident_name": { "type": "string" },
+        "resident_address": { "type": "string" },
+        "incident_type": { "type": "string" },
+        "description": { "type": "string" },
+        "incident_date_time": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Verified", "Assigned", "Resolved"] },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High"] },
+        "image_url": { "type": "string" },
+        "assigned_to": { "type": "string" },
+        "assigned_to_name": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference_number", "resident_name", "incident_type", "description", "incident_date_time", "location", "status", "priority"]
+    },
+    "activity_logs": {
+      "title": "Activity Log",
+      "description": "Logs of actions taken on complaints.",
+      "type": "object",
+      "properties": {
+        "complaint_id": { "type": "string" },
+        "user_id": { "type": "string" },
+        "user_name": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "logged_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaint_id", "action", "logged_at"]
+    }
+  },
+  "firestore": {
+    "/user_accounts/{uid}": {
+      "schema": "user_accounts",
+      "description": "User account data."
+    },
+    "/residents/{residentId}": {
+      "schema": "residents",
+      "description": "Resident data."
+    },
+    "/complaints/{complaintId}": {
+      "schema": "complaints",
+      "description": "Complaint data."
+    },
+    "/complaints/{complaintId}/activity_logs/{logId}": {
+      "schema": "activity_logs",
+      "description": "Activity logs for a specific complaint."
+    }
+  }
+}

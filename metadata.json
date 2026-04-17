@@ -1,0 +1,5 @@
+{
+  "name": "Remix: BCIRTS - Barangay Complaint and Incident Reporting and Tracking System",
+  "description": "A comprehensive system for residents to report incidents and for barangay officials to track and manage cases with real-time updates.",
+  "requestFramePermissions": []
+}
